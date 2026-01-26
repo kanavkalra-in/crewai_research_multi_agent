@@ -7,8 +7,15 @@ import time
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
-load_dotenv()
+# Load environment variables from .env file (before any other imports)
+# Try to load from project root first, then fallback to current directory
+project_root = Path(__file__).resolve().parent.parent
+env_path = project_root / ".env"
+if env_path.exists():
+    load_dotenv(dotenv_path=env_path)
+else:
+    # Fallback to current directory
+    load_dotenv()
 
 # Add the package directory to Python path to ensure imports work
 package_dir = Path(__file__).resolve().parent
@@ -17,7 +24,7 @@ if str(package_dir) not in sys.path:
 
 from datetime import datetime
 
-from crew import CrewaiFirstProject
+from crew import CrewaiResearchMultiAgent
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
@@ -71,7 +78,7 @@ def train():
         'current_year': str(datetime.now().year)
     }
     try:
-        CrewaiFirstProject().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
+        CrewaiResearchMultiAgent().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
 
     except Exception as e:
         raise Exception(f"An error occurred while training the crew: {e}")
@@ -81,7 +88,7 @@ def replay():
     Replay the crew execution from a specific task.
     """
     try:
-        CrewaiFirstProject().crew().replay(task_id=sys.argv[1])
+        CrewaiResearchMultiAgent().crew().replay(task_id=sys.argv[1])
 
     except Exception as e:
         raise Exception(f"An error occurred while replaying the crew: {e}")
@@ -96,7 +103,7 @@ def test():
     }
 
     try:
-        CrewaiFirstProject().crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
+        CrewaiResearchMultiAgent().crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
 
     except Exception as e:
         raise Exception(f"An error occurred while testing the crew: {e}")
@@ -122,7 +129,7 @@ def run_with_trigger():
     }
 
     try:
-        result = CrewaiFirstProject().crew().kickoff(inputs=inputs)
+        result = CrewaiResearchMultiAgent().crew().kickoff(inputs=inputs)
         return result
     except Exception as e:
         raise Exception(f"An error occurred while running the crew with trigger: {e}")
