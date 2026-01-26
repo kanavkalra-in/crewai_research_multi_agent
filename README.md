@@ -22,10 +22,10 @@ crewai install
 
 **Add your `OPENAI_API_KEY` into the `.env` file**
 
-- Modify `src/crewai_first_project/config/agents.yaml` to define your agents
-- Modify `src/crewai_first_project/config/tasks.yaml` to define your tasks
-- Modify `src/crewai_first_project/crew.py` to add your own logic, tools and specific args
-- Modify `src/crewai_first_project/main.py` to add custom inputs for your agents and tasks
+- Modify `src/config/agents.yaml` to define your agents
+- Modify `src/config/tasks.yaml` to define your tasks
+- Modify `src/crew.py` to add your own logic, tools and specific args
+- Modify `src/main.py` to add custom inputs for your agents and tasks
 
 ## Running the Project
 
@@ -51,7 +51,7 @@ run_api
 uvicorn src.api:app --reload
 
 # Or via Python module
-python -m crewai_first_project.main run_api
+python -m src.main run_api
 ```
 
 The API will be available at `http://localhost:8000`. You can:
@@ -78,7 +78,7 @@ You can also run the crew using a Streamlit web interface that connects to the F
 run_both
 
 # Or via Python module
-python -m crewai_first_project.main run_both
+python -m src.main run_both
 ```
 
 This will start both the FastAPI server and Streamlit app in a single command. The API will run in the background, and Streamlit will open in your browser.
