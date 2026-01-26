@@ -1,3 +1,7 @@
+# Dockerfile for CrewAI Research Multi-Agent with Gemini support
+# Configured to use Google Gemini models (gemini-2.5-flash, gemini-1.5-pro, etc.)
+# Requires GOOGLE_API_KEY environment variable to be set (via .env file or docker-compose)
+
 # Use Python 3.11 as base image (within the required range 3.10-3.13)
 FROM python:3.11-slim
 
@@ -23,8 +27,11 @@ RUN pip install --no-cache-dir uv
 COPY pyproject.toml ./
 
 # Install dependencies directly (avoiding package installation issues)
+# Note: google-genai extra includes google-generativeai package for Gemini support
+# Make sure to set GOOGLE_API_KEY environment variable when running the container
 RUN uv pip install --system \
     "crewai[tools,google-genai]>=0.5.0" \
+    "google-generativeai>=0.3.0" \
     "streamlit>=1.28.0" \
     "fastapi>=0.104.0" \
     "uvicorn[standard]>=0.24.0" \
