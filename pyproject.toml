@@ -5,8 +5,12 @@ description = "crewai_first_project using crewAI"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[tools]==1.8.1",
-    "streamlit>=1.28.0"
+    "crewai[tools,google-genai]>=0.5.0",
+    "streamlit>=1.28.0",
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "httpx>=0.25.0",
+    "python-dotenv>=1.0.0"
 ]
 
 [project.scripts]
@@ -17,10 +21,15 @@ replay = "crewai_first_project.main:replay"
 test = "crewai_first_project.main:test"
 run_with_trigger = "crewai_first_project.main:run_with_trigger"
 run_streamlit = "crewai_first_project.main:run_streamlit"
+run_api = "crewai_first_project.main:run_api"
+run_both = "crewai_first_project.main:run_both"
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.18.0"]
 build-backend = "hatchling.build"
+
+[tool.hatchling.build.targets.wheel]
+packages = ["src/crewai_first_project"]
 
 [tool.crewai]
 type = "crew"
