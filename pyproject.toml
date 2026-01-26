@@ -14,22 +14,22 @@ dependencies = [
 ]
 
 [project.scripts]
-crewai_first_project = "crewai_first_project.main:run"
-run_crew = "crewai_first_project.main:run"
-train = "crewai_first_project.main:train"
-replay = "crewai_first_project.main:replay"
-test = "crewai_first_project.main:test"
-run_with_trigger = "crewai_first_project.main:run_with_trigger"
-run_streamlit = "crewai_first_project.main:run_streamlit"
-run_api = "crewai_first_project.main:run_api"
-run_both = "crewai_first_project.main:run_both"
+crewai_first_project = "src.main:run"
+run_crew = "src.main:run"
+train = "src.main:train"
+replay = "src.main:replay"
+test = "src.main:test"
+run_with_trigger = "src.main:run_with_trigger"
+run_streamlit = "src.main:run_streamlit"
+run_api = "src.main:run_api"
+run_both = "src.main:run_both"
 
 [build-system]
 requires = ["hatchling>=1.18.0"]
 build-backend = "hatchling.build"
 
 [tool.hatchling.build.targets.wheel]
-packages = ["src/crewai_first_project"]
+packages = ["src"]
 
 [tool.crewai]
 type = "crew"

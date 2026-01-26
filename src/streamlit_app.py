@@ -116,7 +116,7 @@ if st.button("🚀 Run Crew", type="primary", use_container_width=True):
                 if api_result.get("tasks_output"):
                     st.markdown("### Task Outputs")
                     for i, task_output in enumerate(api_result["tasks_output"], 1):
-                        with st.expander(f"Task {i} Output", expanded=(i == len(api_result["tasks_output"]))):
+                        with st.expander(f"Task {i} Output", expanded=False):
                             st.markdown(str(task_output))
                 
                 # Display full result
@@ -174,7 +174,7 @@ if st.button("🚀 Run Crew", type="primary", use_container_width=True):
         
     except httpx.RequestError as e:
         st.error(f"❌ Could not connect to API at {api_base_url}")
-        st.error("Make sure the FastAPI server is running. Start it with: `python -m crewai_first_project.api` or `uvicorn src.api:app --reload`")
+        st.error("Make sure the FastAPI server is running. Start it with: `python src/api.py` or `uvicorn src.api:app --reload`")
         st.exception(e)
         progress_bar.empty()
         status_text.empty()
