@@ -1,0 +1,25 @@
+# Crew configuration for CrewAI Research Multi-Agent
+# This file configures crew-level settings including the default LLM
+
+# Default LLM for the crew (used when agents don't specify their own LLM)
+# Using Google Gemini 2.5 Flash for fast and efficient responses
+llm: gemini/gemini-2.5-flash
+
+# Alternative Gemini models you can use:
+# - gemini/gemini-2.5-flash (fast, efficient, 1M tokens)
+# - gemini/gemini-2.5-pro (enhanced thinking, 1M tokens)
+# - gemini/gemini-2.0-flash (next generation features, 1M tokens)
+# - gemini/gemini-1.5-pro (best performing, 2M tokens)
+# - gemini/gemini-1.5-flash (balanced, 1M tokens)
+
+# Process type: sequential (default) or hierarchical
+process: sequential
+
+# Verbose output for debugging
+verbose: true
+
+# Additional crew-level configurations can be added here
+# For example:
+# - max_iter: 10  # Maximum iterations for the crew
+# - memory: true   # Enable memory for the crew
+# - cache: true     # Enable caching

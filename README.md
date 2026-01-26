@@ -20,7 +20,9 @@ crewai install
 ```
 ### Customizing
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+**Add your `GOOGLE_API_KEY` into the `.env` file**
+
+Get your Google API key from: https://makersuite.google.com/app/apikey
 
 - Modify `src/config/agents.yaml` to define your agents
 - Modify `src/config/tasks.yaml` to define your tasks
@@ -113,7 +115,7 @@ This project is fully dockerized for easy deployment and consistent environments
 ### Prerequisites
 
 - Docker and Docker Compose installed on your system
-- A `.env` file in the project root with your API keys (e.g., `OPENAI_API_KEY`)
+- A `.env` file in the project root with your API keys (e.g., `GOOGLE_API_KEY`)
 
 ### Quick Start with Docker Compose
 
@@ -182,8 +184,15 @@ docker-compose down -v
 Make sure your `.env` file contains all required environment variables:
 
 ```env
-OPENAI_API_KEY=your-api-key-here
-# Add any other required environment variables
+# Google Gemini API Configuration
+GOOGLE_API_KEY=your-google-api-key-here
+
+# Optional: Specify the Google model to use (defaults to gemini-pro)
+# Available models: gemini-pro, gemini-1.5-pro, gemini-1.5-flash
+# GOOGLE_MODEL=gemini-pro
+
+# Note: If you want to use OpenAI instead, uncomment the line below
+# OPENAI_API_KEY=your-openai-api-key-here
 ```
 
 The `.env` file is automatically loaded by Docker Compose. For security, ensure `.env` is in your `.gitignore` (which it already is).

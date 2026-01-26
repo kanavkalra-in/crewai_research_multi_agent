@@ -1,5 +1,9 @@
 version: '3.8'
 
+# Docker Compose configuration for CrewAI Research Multi-Agent
+# Configured to use Google Gemini models
+# Make sure your .env file contains: GOOGLE_API_KEY=your-api-key-here
+
 services:
   crewai-app:
     build:
@@ -10,7 +14,7 @@ services:
       - "8000:8000"  # FastAPI
       - "8501:8501"  # Streamlit
     env_file:
-      - .env
+      - .env  # Loads GOOGLE_API_KEY and other environment variables
     volumes:
       # Mount knowledge directory for persistence
       - ./knowledge:/app/knowledge
