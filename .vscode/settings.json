@@ -1,0 +1,39 @@
+{
+  // Python interpreter settings - Cursor will use Python 3.12
+  "python.defaultInterpreterPath": "/opt/anaconda3/bin/python3.12",
+  
+  // Virtual environment settings
+  "python.venvPath": "${workspaceFolder}",
+  "python.venvFolders": [
+    "${workspaceFolder}/.venv"
+  ],
+  
+  // Automatically activate venv in terminal
+  "python.terminal.activateEnvironment": true,
+  "python.terminal.activateEnvInCurrentTerminal": true,
+  
+  // Auto-create venv if it doesn't exist (when selecting interpreter)
+  "python.venv.autoCreate": true,
+  
+  // Path settings for imports
+  "python.autoComplete.extraPaths": [
+    "${workspaceFolder}/src"
+  ],
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/src"
+  ],
+  
+  // Environment file
+  "python.envFile": "${workspaceFolder}/.env",
+  
+  // Python formatting
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  
+  "python.terminal.executeInFileDir": false
+}

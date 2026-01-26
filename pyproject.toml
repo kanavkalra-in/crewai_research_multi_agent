@@ -5,22 +5,31 @@ description = "crewai_first_project using crewAI"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[tools]==1.8.1",
-    "streamlit>=1.28.0"
+    "crewai[tools,google-genai]>=0.5.0",
+    "streamlit>=1.28.0",
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "httpx>=0.25.0",
+    "python-dotenv>=1.0.0"
 ]
 
 [project.scripts]
-crewai_first_project = "crewai_first_project.main:run"
-run_crew = "crewai_first_project.main:run"
-train = "crewai_first_project.main:train"
-replay = "crewai_first_project.main:replay"
-test = "crewai_first_project.main:test"
-run_with_trigger = "crewai_first_project.main:run_with_trigger"
-run_streamlit = "crewai_first_project.main:run_streamlit"
+crewai_first_project = "src.main:run"
+run_crew = "src.main:run"
+train = "src.main:train"
+replay = "src.main:replay"
+test = "src.main:test"
+run_with_trigger = "src.main:run_with_trigger"
+run_streamlit = "src.main:run_streamlit"
+run_api = "src.main:run_api"
+run_both = "src.main:run_both"
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.18.0"]
 build-backend = "hatchling.build"
+
+[tool.hatchling.build.targets.wheel]
+packages = ["src"]
 
 [tool.crewai]
 type = "crew"

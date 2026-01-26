@@ -22,10 +22,10 @@ crewai install
 
 **Add your `OPENAI_API_KEY` into the `.env` file**
 
-- Modify `src/crewai_first_project/config/agents.yaml` to define your agents
-- Modify `src/crewai_first_project/config/tasks.yaml` to define your tasks
-- Modify `src/crewai_first_project/crew.py` to add your own logic, tools and specific args
-- Modify `src/crewai_first_project/main.py` to add custom inputs for your agents and tasks
+- Modify `src/config/agents.yaml` to define your agents
+- Modify `src/config/tasks.yaml` to define your tasks
+- Modify `src/crew.py` to add your own logic, tools and specific args
+- Modify `src/main.py` to add custom inputs for your agents and tasks
 
 ## Running the Project
 
@@ -39,21 +39,72 @@ This command initializes the crewai_first_project Crew, assembling the agents an
 
 This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
 
-### Running with Streamlit
+### Running with FastAPI
 
-You can also run the crew using a Streamlit web interface:
+You can run the crew via a REST API using FastAPI:
 
 ```bash
+# Using the script entry point (after installation)
+run_api
+
+# Or directly with uvicorn
+uvicorn src.api:app --reload
+
+# Or via Python module
+python -m src.main run_api
+```
+
+The API will be available at `http://localhost:8000`. You can:
+- View API documentation at `http://localhost:8000/docs` (Swagger UI)
+- View alternative docs at `http://localhost:8000/redoc`
+- Check health status at `http://localhost:8000/health`
+
+**API Endpoint:**
+- `POST /api/run` - Execute the crew with given inputs
+  ```json
+  {
+    "topic": "AI LLMs",
+    "current_year": "2024"
+  }
+  ```
+
+### Running with Streamlit
+
+You can also run the crew using a Streamlit web interface that connects to the FastAPI backend:
+
+**Option 1: Run both services together (Recommended)**
+```bash
+# Using the script entry point (after installation)
+run_both
+
+# Or via Python module
+python -m src.main run_both
+```
+
+This will start both the FastAPI server and Streamlit app in a single command. The API will run in the background, and Streamlit will open in your browser.
+
+**Option 2: Run services separately**
+
+**First, start the FastAPI server:**
+```bash
+run_api
+```
+
+**Then, in another terminal, start the Streamlit app:**
+```bash
 streamlit run src/streamlit_app.py
+# Or using the script entry point
+run_streamlit
 ```
 
 This will open a web interface in your browser where you can:
 - Enter a custom research topic
 - Configure the current year
+- Configure the API URL (defaults to `http://localhost:8000`)
 - Run the crew and see real-time progress
 - View and download the generated report
 
-The Streamlit app provides a user-friendly interface to interact with your CrewAI agents without needing to modify code.
+The Streamlit app provides a user-friendly interface to interact with your CrewAI agents through the FastAPI backend.
 
 ## Understanding Your Crew
 

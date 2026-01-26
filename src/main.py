@@ -2,11 +2,22 @@
 import sys
 import warnings
 import subprocess
+import threading
+import time
 from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+# Add the package directory to Python path to ensure imports work
+package_dir = Path(__file__).resolve().parent
+if str(package_dir) not in sys.path:
+    sys.path.insert(0, str(package_dir))
 
 from datetime import datetime
 
-from crewai_first_project.crew import CrewaiFirstProject
+from crew import CrewaiFirstProject
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
@@ -17,17 +28,38 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 def run():
     """
-    Run the crew.
+    Run both the FastAPI server and Streamlit app concurrently.
     """
-    inputs = {
-        'topic': 'AI LLMs',
-        'current_year': str(datetime.now().year)
-    }
-
     try:
-        CrewaiFirstProject().crew().kickoff(inputs=inputs)
+        # Get the path to streamlit_app.py
+        current_file = Path(__file__).resolve()
+        streamlit_app_path = current_file.parent / "streamlit_app.py"
+        
+        if not streamlit_app_path.exists():
+            raise FileNotFoundError(f"Streamlit app not found at {streamlit_app_path}")
+        
+        print("🚀 Starting FastAPI server and Streamlit app...")
+        print("📡 FastAPI will be available at: http://localhost:8000")
+        print("🌐 Streamlit will be available at: http://localhost:8501")
+        print("📚 API docs available at: http://localhost:8000/docs")
+        print("\nPress Ctrl+C to stop both services\n")
+        
+        # Start API in a separate thread
+        api_thread = threading.Thread(target=_run_api_thread, daemon=True)
+        api_thread.start()
+        
+        # Give API a moment to start
+        time.sleep(2)
+        
+        # Start Streamlit in the main process (blocking)
+        subprocess.run([
+            sys.executable, "-m", "streamlit", "run", str(streamlit_app_path)
+        ])
+        
+    except KeyboardInterrupt:
+        print("\n\n👋 Shutting down both services...")
     except Exception as e:
-        raise Exception(f"An error occurred while running the crew: {e}")
+        raise Exception(f"An error occurred while running both services: {e}")
 
 
 def train():
@@ -113,3 +145,78 @@ def run_streamlit():
         ])
     except Exception as e:
         raise Exception(f"An error occurred while running Streamlit: {e}")
+
+def run_api():
+    """
+    Run the FastAPI server.
+    """
+    try:
+        import uvicorn
+        from api import app
+        
+        uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+    except ImportError:
+        # Fallback: run via module
+        subprocess.run([
+            sys.executable, "-m", "uvicorn", "api:app", 
+            "--host", "0.0.0.0", "--port", "8000", "--reload"
+        ], cwd=str(package_dir))
+    except Exception as e:
+        raise Exception(f"An error occurred while running the API: {e}")
+
+def _run_api_thread():
+    """
+    Internal function to run API in a thread.
+    """
+    try:
+        import uvicorn
+        from api import app
+        
+        uvicorn.run(app, host="0.0.0.0", port=8000, reload=False)
+    except ImportError:
+        # Fallback: run via module
+        subprocess.run([
+            sys.executable, "-m", "uvicorn", "api:app", 
+            "--host", "0.0.0.0", "--port", "8000", "--reload", "False"
+        ], cwd=str(package_dir))
+    except Exception as e:
+        print(f"Error in API thread: {e}")
+
+def run_both():
+    """
+    Run both the FastAPI server and Streamlit app concurrently.
+    """
+    try:
+        # Get the path to streamlit_app.py
+        current_file = Path(__file__).resolve()
+        streamlit_app_path = current_file.parent / "streamlit_app.py"
+        
+        if not streamlit_app_path.exists():
+            raise FileNotFoundError(f"Streamlit app not found at {streamlit_app_path}")
+        
+        print("🚀 Starting FastAPI server and Streamlit app...")
+        print("📡 FastAPI will be available at: http://localhost:8000")
+        print("🌐 Streamlit will be available at: http://localhost:8501")
+        print("📚 API docs available at: http://localhost:8000/docs")
+        print("\nPress Ctrl+C to stop both services\n")
+        
+        # Start API in a separate thread
+        api_thread = threading.Thread(target=_run_api_thread, daemon=True)
+        api_thread.start()
+        
+        # Give API a moment to start
+        time.sleep(2)
+        
+        # Start Streamlit in the main process (blocking)
+        subprocess.run([
+            sys.executable, "-m", "streamlit", "run", str(streamlit_app_path)
+        ])
+        
+    except KeyboardInterrupt:
+        print("\n\n👋 Shutting down both services...")
+    except Exception as e:
+        raise Exception(f"An error occurred while running both services: {e}")
+
+
+if __name__ == "__main__":
+    run()
