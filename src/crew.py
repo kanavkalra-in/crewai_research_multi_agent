@@ -7,8 +7,8 @@ from typing import List
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
 
 @CrewBase
-class CrewaiFirstProject():
-    """CrewaiFirstProject crew"""
+class CrewaiResearchMultiAgent():
+    """CrewaiResearchMultiAgent crew"""
 
     agents: List[BaseAgent]
     tasks: List[Task]
@@ -51,7 +51,7 @@ class CrewaiFirstProject():
 
     @crew
     def crew(self) -> Crew:
-        """Creates the CrewaiFirstProject crew"""
+        """Creates the CrewaiResearchMultiAgent crew"""
         # To learn how to add knowledge sources to your crew, check out the documentation:
         # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
 

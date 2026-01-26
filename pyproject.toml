@@ -1,7 +1,7 @@
 [project]
-name = "crewai_first_project"
+name = "crewai_research_multi_agent"
 version = "0.1.0"
-description = "crewai_first_project using crewAI"
+description = "crewai_research_multi_agent using crewAI"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-crewai_first_project = "src.main:run"
+crewai_research_multi_agent = "src.main:run"
 run_crew = "src.main:run"
 train = "src.main:train"
 replay = "src.main:replay"
