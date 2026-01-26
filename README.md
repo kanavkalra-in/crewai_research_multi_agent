@@ -106,6 +106,88 @@ This will open a web interface in your browser where you can:
 
 The Streamlit app provides a user-friendly interface to interact with your CrewAI agents through the FastAPI backend.
 
+## Running with Docker
+
+This project is fully dockerized for easy deployment and consistent environments.
+
+### Prerequisites
+
+- Docker and Docker Compose installed on your system
+- A `.env` file in the project root with your API keys (e.g., `OPENAI_API_KEY`)
+
+### Quick Start with Docker Compose
+
+The easiest way to run the entire application:
+
+```bash
+# Build and start both FastAPI and Streamlit services
+docker-compose up --build
+
+# Or run in detached mode (background)
+docker-compose up -d --build
+```
+
+This will:
+- Build the Docker image
+- Start both FastAPI (port 8000) and Streamlit (port 8501) services
+- Mount your `.env` file and `knowledge` directory
+- Make the services available at:
+  - FastAPI: http://localhost:8000
+  - Streamlit: http://localhost:8501
+  - API Docs: http://localhost:8000/docs
+
+### Using Docker Directly
+
+You can also build and run the Docker container directly:
+
+```bash
+# Build the image
+docker build -t crewai-research-multi-agent .
+
+# Run the container (both services)
+docker run -p 8000:8000 -p 8501:8501 --env-file .env \
+  -v $(pwd)/knowledge:/app/knowledge \
+  -v $(pwd)/reports:/app/reports \
+  crewai-research-multi-agent
+
+# Or run only the API
+docker run -p 8000:8000 --env-file .env \
+  -v $(pwd)/knowledge:/app/knowledge \
+  crewai-research-multi-agent python -m src.main run_api
+
+# Or run only Streamlit
+docker run -p 8501:8501 --env-file .env \
+  -v $(pwd)/knowledge:/app/knowledge \
+  crewai-research-multi-agent python -m src.main run_streamlit
+```
+
+### Docker Commands
+
+```bash
+# Stop the services
+docker-compose down
+
+# View logs
+docker-compose logs -f
+
+# Rebuild after code changes
+docker-compose up --build
+
+# Remove containers and volumes
+docker-compose down -v
+```
+
+### Environment Variables
+
+Make sure your `.env` file contains all required environment variables:
+
+```env
+OPENAI_API_KEY=your-api-key-here
+# Add any other required environment variables
+```
+
+The `.env` file is automatically loaded by Docker Compose. For security, ensure `.env` is in your `.gitignore` (which it already is).
+
 ## Understanding Your Crew
 
 The crewai_research_multi_agent Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
