@@ -1,26 +1,38 @@
 #!/usr/bin/env python
 """
-Streamlit app for CrewAI First Project
+Streamlit app for CrewAI Research Multi Agent
 """
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables from .env file (before any other imports)
+# Try to load from project root first, then fallback to current directory
+project_root = Path(__file__).resolve().parent.parent
+env_path = project_root / ".env"
+if env_path.exists():
+    load_dotenv(dotenv_path=env_path)
+else:
+    # Fallback to current directory
+    load_dotenv()
+
 import streamlit as st
 from datetime import datetime
 import warnings
 import sys
 import httpx
-from pathlib import Path
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 # Page configuration
 st.set_page_config(
-    page_title="CrewAI First Project",
+    page_title="CrewAI Research Multi Agent",
     page_icon="🤖",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 # Title and description
-st.title("🤖 CrewAI First Project")
+st.title("🤖 CrewAI Research Multi Agent")
 st.markdown("""
 This application allows you to run a CrewAI crew with multiple agents that collaborate on research and reporting tasks.
 """)

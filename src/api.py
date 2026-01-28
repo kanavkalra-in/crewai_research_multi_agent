@@ -1,9 +1,19 @@
 #!/usr/bin/env python
 """
-FastAPI application for CrewAI First Project
+FastAPI application for CrewAI Research Multi Agent
 """
+from pathlib import Path
 from dotenv import load_dotenv
-load_dotenv()  # Load environment variables from .env file
+
+# Load environment variables from .env file (before any other imports)
+# Try to load from project root first, then fallback to current directory
+project_root = Path(__file__).resolve().parent.parent
+env_path = project_root / ".env"
+if env_path.exists():
+    load_dotenv(dotenv_path=env_path)
+else:
+    # Fallback to current directory
+    load_dotenv()
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,13 +22,13 @@ from typing import Optional
 from datetime import datetime
 import warnings
 
-from crew import CrewaiFirstProject
+from crew import CrewaiResearchMultiAgent
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 # Initialize FastAPI app
 app = FastAPI(
-    title="CrewAI First Project API",
+    title="CrewAI Research Multi Agent API",
     description="API for running CrewAI crew with research and reporting agents",
     version="1.0.0"
 )
@@ -58,7 +68,7 @@ class CrewResponse(BaseModel):
 async def root():
     """Root endpoint with API information"""
     return {
-        "message": "CrewAI First Project API",
+        "message": "CrewAI Research Multi Agent API",
         "version": "1.0.0",
         "endpoints": {
             "POST /api/run": "Execute the crew with given inputs",
@@ -79,7 +89,7 @@ async def run_crew(input_data: CrewInput):
     Execute the CrewAI crew with the provided inputs.
     
     This endpoint runs the crew execution as defined in main.py line 28:
-    CrewaiFirstProject().crew().kickoff(inputs=inputs)
+    CrewaiResearchMultiAgent().crew().kickoff(inputs=inputs)
     """
     try:
         # Set default current_year if not provided
@@ -93,7 +103,7 @@ async def run_crew(input_data: CrewInput):
         }
         
         # Execute the crew (same as main.py line 28)
-        result = CrewaiFirstProject().crew().kickoff(inputs=inputs)
+        result = CrewaiResearchMultiAgent().crew().kickoff(inputs=inputs)
         
         # Extract task outputs if available
         tasks_output = None
