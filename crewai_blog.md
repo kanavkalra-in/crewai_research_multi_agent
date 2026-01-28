@@ -178,6 +178,12 @@ sequenceDiagram
     UI-->>User: Display Report
 ```
 
+#### UI Screenshots (Example Output)
+
+![Streamlit UI – Crew run and results overview](images/streamlit_ui_results_overview.png)
+
+![Generated report view inside the Streamlit UI](images/generated_report_view.png)
+
 ### Key Components mapped to Code
 
 #### 1. The Application Layer (`src/api.py`, `src/streamlit_app.py`)
