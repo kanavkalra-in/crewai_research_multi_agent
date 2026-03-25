@@ -90,62 +90,99 @@ We don't hard-code agent behavior. Everything is configurable:
 
 ### The core of our system is a sophisticated multi-agent orchestration pipeline.
 
-We designed the system using **CrewAI's framework** with a clean separation between configuration, orchestration, and deployment layers. The diagram below maps the conceptual multi-agent flow directly to our codebase structure.
+We designed the system using **CrewAI's framework** with a clean separation between configuration, orchestration, and deployment layers. The architecture diagram below shows the high-level components, and the flow diagram illustrates how requests are processed.
+
+#### System Architecture
 
 ```mermaid
-graph TD
-    User[👤 User] -->|"① Request"| UI[🌐 Streamlit UI / FastAPI]
-    
-    subgraph Application["📦 Application Layer"]
-        UI -->|"② Parse Input"| API[🚀 FastAPI Endpoint]
-        API -->|"③ Initialize Crew"| CrewMgr[👥 Crew Manager]
+graph TB
+    subgraph Presentation["🌐 Presentation Layer"]
+        UI[User Interface<br/>Streamlit / FastAPI]
     end
     
-    subgraph Orchestration["🎯 CrewAI Orchestration Layer"]
-        CrewMgr -->|"④ Load Config"| Config[📋 YAML Configs]
-        Config -->|"Agents"| AgentsYAML[agents.yaml]
-        Config -->|"Tasks"| TasksYAML[tasks.yaml]
-        Config -->|"Crew"| CrewYAML[crew.yaml]
-        
-        CrewMgr -->|"⑤ Create Crew"| Crew[Crew Instance]
-        Crew -->|"⑥ Assign Agents"| Agent1[🔍 Researcher Agent]
-        Crew -->|"⑦ Assign Agents"| Agent2[📊 Reporting Analyst]
-        
-        Crew -->|"⑧ Orchestrate Tasks"| Task1[📝 Research Task]
-        Crew -->|"⑨ Orchestrate Tasks"| Task2[📄 Reporting Task]
-        
-        Task1 -->|"⑩ Execute"| Agent1
-        Task1 -->|"⑪ Output"| Context[💾 Shared Context]
-        Context -->|"⑫ Input"| Task2
-        Task2 -->|"⑬ Execute"| Agent2
+    subgraph Application["📦 Application Layer"]
+        API[API Server<br/>Request Handling & Validation]
+    end
+    
+    subgraph Orchestration["🎯 Orchestration Layer"]
+        Crew[CrewAI Framework<br/>Agent & Task Orchestration]
+        Agents[Specialized Agents<br/>Researcher + Analyst]
+        Tasks[Task Pipeline<br/>Research → Reporting]
     end
     
     subgraph Infrastructure["⚙️ Infrastructure Layer"]
-        Agent1 -->|"⑭ LLM Call"| LLM[🧠 LLM Manager]
-        Agent2 -->|"⑮ LLM Call"| LLM
-        LLM -->|"⑯ API Request"| External[☁️ Google Gemini / OpenAI]
-        External -->|"⑰ Response"| LLM
-        LLM -->|"⑱ Generated Text"| Agent1
-        LLM -->|"⑲ Generated Text"| Agent2
+        LLM[LLM Service<br/>Model Management]
+        Config[Configuration<br/>YAML-based Settings]
     end
     
-    Agent2 -->|"⑳ Final Output"| Crew
-    Crew -->|"㉑ Result"| CrewMgr
-    CrewMgr -->|"㉒ Response"| API
-    API -->|"㉓ JSON/Report"| UI
-    UI -->|"㉔ Display"| User
+    subgraph External["☁️ External Services"]
+        Provider[LLM Providers<br/>Google Gemini / OpenAI]
+    end
     
-    style User fill:#e1f5ff
-    style UI fill:#fff4e1
-    style Application fill:#e3f2fd
-    style Orchestration fill:#e8f5e9
-    style Infrastructure fill:#fff3e0
-    style Agent1 fill:#c8e6c9
-    style Agent2 fill:#c5cae9
+    UI --> API
+    API --> Crew
+    Crew --> Agents
+    Crew --> Tasks
+    Agents --> LLM
+    Tasks --> Agents
+    LLM --> Provider
+    Crew --> Config
+    Crew --> API
+    API --> UI
+    
+    style UI fill:#e1f5ff
+    style API fill:#fff4e1
+    style Crew fill:#e8f5e9
+    style Agents fill:#c8e6c9
+    style Tasks fill:#c5cae9
     style LLM fill:#f3e5f5
-    style External fill:#ffebee
-    style Context fill:#fff9c4
+    style Config fill:#fff9c4
+    style Provider fill:#ffebee
 ```
+
+#### Execution Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as User Interface
+    participant API as API Server
+    participant Crew as CrewAI Framework
+    participant Researcher as Researcher Agent
+    participant Analyst as Reporting Analyst
+    participant LLM as LLM Service
+    
+    User->>UI: Submit Research Request
+    UI->>API: POST /api/run
+    API->>API: Validate Input
+    
+    API->>Crew: Initialize Crew
+    Crew->>Crew: Load Configuration (YAML)
+    Crew->>Crew: Create Agents & Tasks
+    
+    Crew->>Researcher: Execute Research Task
+    Researcher->>LLM: Generate Research Content
+    LLM-->>Researcher: Research Results
+    Researcher-->>Crew: Research Output (10 bullet points)
+    
+    Crew->>Crew: Pass Context to Next Task
+    
+    Crew->>Analyst: Execute Reporting Task
+    Analyst->>LLM: Generate Comprehensive Report
+    LLM-->>Analyst: Report Content
+    Analyst-->>Crew: Final Report
+    
+    Crew->>Crew: Save Report to File
+    Crew-->>API: Return Results
+    API-->>UI: JSON Response
+    UI-->>User: Display Report
+```
+
+#### UI Screenshots (Example Output)
+
+![Streamlit UI – Crew run and results overview](images/streamlit_ui_results_overview.png)
+
+![Generated report view inside the Streamlit UI](images/generated_report_view.png)
 
 ### Key Components mapped to Code
 
@@ -504,43 +541,6 @@ Here's a complete example showing how the system handles a real research request
 
 ---
 
-### ⚠️ Common Pitfalls & How to Avoid Them
-
-**1. Task Dependencies Not Clear**
-- **Problem**: Reporting task doesn't receive research output, produces generic report
-- **Solution**: Use sequential process (default) or explicitly define task dependencies in `tasks.yaml`
-
-**2. Agent Roles Too Generic**
-- **Problem**: Agents produce mediocre outputs because they lack specialization
-- **Solution**: Write detailed, specific roles and backstories in `agents.yaml`. Example: "You're a seasoned researcher specializing in AI/ML with 10 years of experience" vs. "You're a researcher"
-
-**3. Expected Outputs Too Vague**
-- **Problem**: Agents produce inconsistent outputs because they don't know what's expected
-- **Solution**: Be specific in `expected_output` field. Example: "A list with 10 bullet points" vs. "Research findings"
-
-**4. Wrong Process Type**
-- **Problem**: Using hierarchical process when sequential is needed (or vice versa)
-- **Solution**: 
-  - **Sequential**: Tasks run one after another, each builds on previous (use for research → analysis → report)
-  - **Hierarchical**: Manager agent coordinates workers (use for complex workflows with decision points)
-
-**5. LLM Model Mismatch**
-- **Problem**: Using expensive, slow models for simple tasks, or fast models for complex reasoning
-- **Solution**: 
-  - Research tasks: Use `gemini-2.5-flash` (fast, efficient)
-  - Analysis tasks: Use `gemini-2.5-pro` (better reasoning)
-  - Configure per-agent in `agents.yaml`
-
-**6. Missing Input Interpolation**
-- **Problem**: Agents don't receive dynamic inputs like `{topic}` or `{current_year}`
-- **Solution**: Ensure inputs dictionary passed to `crew().kickoff(inputs={...})` matches placeholders in YAML configs
-
-**7. Not Saving Outputs**
-- **Problem**: Generated reports lost after execution
-- **Solution**: Use `output_file='report.md'` in task definition, or implement custom output handlers
-
----
-
 ### Traditional Single-Agent vs. Multi-Agent Systems
 
 Here's how our approach compares to typical single-agent implementations:
@@ -557,111 +557,6 @@ Here's how our approach compares to typical single-agent implementations:
 | **Scalability** | Limited by single agent | Add more agents for new capabilities |
 | **Maintenance** | Code changes for updates | Update YAML configs |
 | **Deployment** | Manual setup | Docker Compose, one command |
-
----
-
-### Advanced Features
-
-#### 1. Adding Custom Tools to Agents
-
-You can extend agent capabilities with custom tools:
-
-```python
-# src/tools/custom_tool.py
-from crewai.tools import BaseTool
-from typing import Type
-from pydantic import BaseModel, Field
-
-class WebSearchInput(BaseModel):
-    query: str = Field(..., description="Search query")
-
-class WebSearchTool(BaseTool):
-    name: str = "web_search"
-    description: str = "Search the web for current information"
-    args_schema: Type[BaseModel] = WebSearchInput
-
-    def _run(self, query: str) -> str:
-        # Your search implementation
-        return search_results
-
-# In src/crew.py
-@agent
-def researcher(self) -> Agent:
-    from tools.custom_tool import WebSearchTool
-    return Agent(
-        config=self.agents_config['researcher'],
-        tools=[WebSearchTool()],  # Add custom tool
-        verbose=True
-    )
-```
-
-#### 2. Hierarchical Process (Manager-Worker Pattern)
-
-For complex workflows, use hierarchical process:
-
-```yaml
-# src/config/crew.yaml
-process: hierarchical
-```
-
-Then define a manager agent that coordinates workers:
-
-```yaml
-# src/config/agents.yaml
-manager:
-  role: "Project Manager"
-  goal: "Coordinate research and analysis tasks"
-  backstory: "Experienced manager who delegates tasks effectively"
-
-researcher:
-  role: "Researcher"
-  goal: "Conduct research"
-  # ... rest of config
-
-reporting_analyst:
-  role: "Analyst"
-  goal: "Generate reports"
-  # ... rest of config
-```
-
-#### 3. Task Dependencies
-
-Define explicit task dependencies:
-
-```yaml
-# src/config/tasks.yaml
-research_task:
-  description: "Research the topic"
-  agent: researcher
-
-analysis_task:
-  description: "Analyze research findings"
-  agent: reporting_analyst
-  context: [research_task]  # Explicit dependency
-```
-
-#### 4. Memory and Caching
-
-Enable memory for persistent conversations:
-
-```yaml
-# src/config/crew.yaml
-memory: true
-cache: true
-```
-
-#### 5. Different LLMs per Agent
-
-Use specialized models for different agents:
-
-```yaml
-# src/config/agents.yaml
-researcher:
-  llm: gemini/gemini-2.5-flash  # Fast for research
-
-reporting_analyst:
-  llm: gemini/gemini-2.5-pro    # Better reasoning for analysis
-```
 
 ---
 
@@ -690,17 +585,6 @@ This project moves beyond single-agent prototypes into a scalable, maintainable 
 2. Customize agents and tasks for your use case
 3. Add custom tools to extend agent capabilities
 4. Deploy to production and share your use case!
-
-**For Contributors:**
-- Add support for more LLM providers (Anthropic, Cohere, etc.)
-- Create agent templates for common use cases (research, analysis, writing)
-- Implement evaluation pipelines to measure crew performance
-- Add support for more process types and orchestration patterns
-
-**Questions or Feedback?**
-- 💬 **GitHub Issues**: Report bugs or request features
-- 📧 **Discussions**: Share your implementation or ask questions
-- 🐛 **Found a bug?**: Open an issue with reproduction steps
 
 **Follow the Journey:**
 - Watch the repo for updates and new agent templates
